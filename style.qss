@@ -1,0 +1,71 @@
+QWidget {
+    background-color: #121212;
+    color: #E0E0E0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+QLabel#titleLabel {
+    font-size: 26px;
+    font-weight: bold;
+    color: #FFFFFF;
+}
+
+QLabel#subtitleLabel {
+    font-size: 14px;
+    color: #AAAAAA;
+}
+
+QLabel#questionCard {
+    background-color: #1E1E1E;
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #FFFFFF;
+    border: 1px solid #333333;
+}
+QPushButton {
+    background-color: #2D2D30;
+    border: 1px solid #3E3E42;
+    border-radius: 6px;
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #FFFFFF;
+}
+QPushButton:hover {
+    background-color: #3E3E42;
+    border: 1px solid #55555A;
+}
+QPushButton:pressed {
+    background-color: #1A1A1C;
+}
+QPushButton#primaryButton {
+    background-color: #0D6EFD; /* Синій */
+    border: none;
+    font-size: 16px;
+    padding: 12px 20px;
+}
+QPushButton#primaryButton:hover {
+    background-color: #0B5ED7;
+}
+QPushButton#primaryButton:disabled {
+    background-color: #1E2D4A;
+    color: #555555;
+}
+QPushButton#answerButton {
+    text-align: left;
+    padding-left: 20px;
+    font-size: 15px;
+    background-color: #1E1E1E;
+}
+QPushButton#answerButton:hover {
+    background-color: #2A2A2D;
+    border: 1px solid #0D6EFD;
+}
+
+QLabel#scoreLabel {
+    font-size: 60px;
+    font-weight: bold;
+    color: #198754;
+}
