@@ -1,4 +1,10 @@
 #include "menuscreen.h"
+#include <QFileDialog>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QTextStream>
 
 MenuScreen::MenuScreen(QWidget *parent) : QWidget(parent)
 {
@@ -66,28 +72,73 @@ MenuScreen::MenuScreen(QWidget *parent) : QWidget(parent)
         "QListWidget::item { padding: 10px; border-bottom: 1px solid #333; color: white; }"
         );
 
-    historyList->addItem("[16.07.26 14:20] Іванов Іван | Основи ООП | 14/15");
-    historyList->addItem("[17.07.26 09:15] Петренко А. | Фізика | 8/10");
-
     rightLayout->addWidget(historyList);
 
     mainLayout->addLayout(leftLayout, 1);
     mainLayout->addLayout(rightLayout, 1);
 
     connect(nameInput, &QLineEdit::textChanged, this, &MenuScreen::checkReadyToStart);
+    connect(btnSelectFile, &QPushButton::clicked, this, &MenuScreen::onSelectFileClicked);
+    connect(btnStart, &QPushButton::clicked, this, &MenuScreen::onStartClicked);
 
-    connect(btnSelectFile, &QPushButton::clicked, this, [this]() {
-        isFileSelected = true;
-        selectedFileLabel->setText("C:/tests/oop_test.json");
-        selectedFileLabel->setStyleSheet("color: #888; font-size: 12px;");
-        testNameLabel->setText("Тест: Основи ООП (15 питань)");
-        checkReadyToStart();
-    });
+    loadHistory();
+}
 
-    connect(btnStart, &QPushButton::clicked, this, &MenuScreen::startTestRequested);
+void MenuScreen::onSelectFileClicked() {
+    QString filePath = QFileDialog::getOpenFileName(this, "Оберіть файл тесту", "", "JSON Files (*.json)");
+    if (filePath.isEmpty()) return;
+
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+
+    QByteArray data = file.readAll();
+    file.close();
+
+    QJsonDocument doc = QJsonDocument::fromJson(data);
+    if (!doc.isObject()) return;
+
+    QJsonObject root = doc.object();
+    selectedTestName = root["testName"].toString();
+    int qCount = root["questions"].toArray().size();
+
+    selectedFilePath = filePath;
+    isFileSelected = true;
+
+    selectedFileLabel->setText(filePath);
+    selectedFileLabel->setStyleSheet("color: #888; font-size: 12px;");
+    testNameLabel->setText(QString("Тест: %1 (%2 питань)").arg(selectedTestName).arg(qCount));
+
+    checkReadyToStart();
+}
+
+void MenuScreen::onStartClicked() {
+    emit startTestRequested(nameInput->text().trimmed(), selectedFilePath, selectedTestName);
 }
 
 void MenuScreen::checkReadyToStart() {
     bool isNameEntered = !nameInput->text().trimmed().isEmpty();
     btnStart->setEnabled(isNameEntered && isFileSelected);
+}
+
+void MenuScreen::loadHistory() {
+    historyList->clear();
+    QFile file("history.txt");
+    bool hasRecords = false;
+
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QTextStream in(&file);
+        while (!in.atEnd()) {
+            QString line = in.readLine();
+            if (!line.trimmed().isEmpty()) {
+                historyList->addItem(line);
+                hasRecords = true;
+            }
+        }
+        file.close();
+    }
+
+    if (!hasRecords) {
+        historyList->addItem("Історія порожня...");
+        historyList->item(0)->setForeground(QColor("#888888"));
+    }
 }

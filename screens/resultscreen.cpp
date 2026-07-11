@@ -13,28 +13,46 @@ ResultScreen::ResultScreen(QWidget *parent) : QWidget(parent)
     title->setAlignment(Qt::AlignCenter);
     layout->addWidget(title);
 
-    QLabel *scoreLabel = new QLabel("12 / 15", this);
+    scoreLabel = new QLabel("0 / 0", this);
     scoreLabel->setObjectName("scoreLabel");
     scoreLabel->setAlignment(Qt::AlignCenter);
     layout->addWidget(scoreLabel);
 
-    QLabel *feedbackLabel = new QLabel("Чудовий результат! Так тримати.", this);
+    feedbackLabel = new QLabel("", this);
     feedbackLabel->setObjectName("subtitleLabel");
     feedbackLabel->setAlignment(Qt::AlignCenter);
     layout->addWidget(feedbackLabel);
 
     layout->addSpacing(30);
 
-    QPushButton *btnRestart = new QPushButton("Пройти цей тест ще раз", this);
-    btnRestart->setObjectName("primaryButton");
+    QPushButton *btnRetry = new QPushButton("🔄 Спробувати знову", this);
+    btnRetry->setObjectName("primaryButton");
+    layout->addWidget(btnRetry);
 
-    QPushButton *btnMenu = new QPushButton("Повернутися до меню", this);
-
-    layout->addWidget(btnRestart);
+    QPushButton *btnMenu = new QPushButton("🏠 Повернутися до меню", this);
     layout->addWidget(btnMenu);
 
     layout->addStretch();
 
-    connect(btnRestart, &QPushButton::clicked, this, &ResultScreen::restartRequested);
+    connect(btnRetry, &QPushButton::clicked, this, &ResultScreen::retryRequested);
     connect(btnMenu, &QPushButton::clicked, this, &ResultScreen::restartRequested);
+}
+
+void ResultScreen::setResult(int score, int total) {
+    scoreLabel->setText(QString("%1 / %2").arg(score).arg(total));
+
+    double percentage = (double)score / total * 100.0;
+    if (percentage >= 90) {
+        feedbackLabel->setText("Відмінно! Ви чудово впоралися.");
+        scoreLabel->setStyleSheet("color: #198754; font-size: 60px; font-weight: bold;");
+    } else if (percentage >= 70) {
+        feedbackLabel->setText("Добре! Хороший результат.");
+        scoreLabel->setStyleSheet("color: #0D6EFD; font-size: 60px; font-weight: bold;");
+    } else if (percentage >= 50) {
+        feedbackLabel->setText("Задовільно. Можна краще.");
+        scoreLabel->setStyleSheet("color: #FFC107; font-size: 60px; font-weight: bold;");
+    } else {
+        feedbackLabel->setText("Незадовільно. Спробуйте ще раз.");
+        scoreLabel->setStyleSheet("color: #DC3545; font-size: 60px; font-weight: bold;");
+    }
 }

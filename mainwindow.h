@@ -3,29 +3,32 @@
 
 #include <QMainWindow>
 #include <QStackedWidget>
+#include <QString>
+#include "./screens/menuscreen.h"
+#include "./screens/testscreen.h"
+#include "./screens/resultscreen.h"
 
-class MenuScreen;
-class TestScreen;
-class ResultScreen;
-
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
-public slots:
+private slots:
     void goToMenuScreen();
-    void goToTestScreen();
-    void goToResultScreen();
+    void handleStartTest(const QString &studentName, const QString &filePath, const QString &testName);
+    void handleTestFinished(int score, int total);
+    void handleRetryTest();
 
 private:
     QStackedWidget *stackedWidget;
-
     MenuScreen *menuScreen;
     TestScreen *testScreen;
     ResultScreen *resultScreen;
+
+    QString currentStudentName;
+    QString currentTestName;
+    QString currentFilePath;
 };
-#endif // MAINWINDOW_H
+#endif // MAIN_WINDOW_H

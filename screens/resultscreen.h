@@ -3,16 +3,21 @@
 
 #include <QWidget>
 #include <QPushButton>
-#include <QVBoxLayout>
 #include <QLabel>
+#include <QVBoxLayout>
 
-class ResultScreen: public QWidget
-{
+class ResultScreen : public QWidget {
     Q_OBJECT
 public:
-    ResultScreen(QWidget *parent = nullptr);
+    explicit ResultScreen(QWidget *parent = nullptr);
+    void setResult(int score, int total);
+
 signals:
     void restartRequested();
-};
+    void retryRequested();
 
-#endif // RESULTSCREEN_H
+private:
+    QLabel *scoreLabel;
+    QLabel *feedbackLabel;
+};
+#endif // RESULT_SCREEN_H
