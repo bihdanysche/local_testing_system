@@ -45,6 +45,8 @@ find_package(Qt5 REQUIRED COMPONENTS Widgets)
             screens/resultscreen.h screens/resultscreen.cpp
             resources.qrc
             style.qss
+            models/question.h
+            example_test.json
         )
     endif()
 endif()

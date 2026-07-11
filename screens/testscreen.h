@@ -2,17 +2,35 @@
 #define TESTSCREEN_H
 
 #include <QWidget>
-#include <QPushButton>
-#include <QVBoxLayout>
 #include <QLabel>
+#include <QVBoxLayout>
+#include <QPushButton>
+#include <QList>
+#include "../models/question.h"
 
-class TestScreen : public QWidget
-{
+class TestScreen : public QWidget {
     Q_OBJECT
 public:
-    TestScreen(QWidget *parent = nullptr);
-signals:
-    void testFinished();
-};
+    explicit TestScreen(QWidget *parent = nullptr);
+    bool loadTestFromJson(const QString &filePath);
 
-#endif // TESTSCREEN_H
+signals:
+    void testFinished(int score, int totalQuestions);
+
+private slots:
+    void onAnswerClicked();
+
+private:
+    void displayCurrentQuestion();
+    void clearAnswersLayout();
+
+    QLabel *progressLabel;
+    QLabel *questionLabel;
+    QVBoxLayout *answersLayout;
+
+    QString testTitle;
+    QList<Question> questions;
+    int currentQuestionIndex = 0;
+    int currentScore = 0;
+};
+#endif // TEST_SCREEN_H
