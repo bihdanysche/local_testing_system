@@ -47,6 +47,7 @@ find_package(Qt5 REQUIRED COMPONENTS Widgets)
             style.qss
             models/question.h
             example_test.json
+            README.md
         )
     endif()
 endif()
