@@ -11,10 +11,19 @@ TestScreen::TestScreen(QWidget *parent) : QWidget(parent)
     mainLayout->setContentsMargins(30, 20, 30, 30);
     mainLayout->setSpacing(15);
 
+    QHBoxLayout *topLayout = new QHBoxLayout();
+
+    backButton = new QPushButton(this);
+    backButton->setText("Повернутись назад");
+    topLayout->addWidget(backButton);
+    topLayout->addStretch();
+
     progressLabel = new QLabel("Питання 0 з 0", this);
     progressLabel->setObjectName("subtitleLabel");
     progressLabel->setAlignment(Qt::AlignRight);
-    mainLayout->addWidget(progressLabel);
+    topLayout->addWidget(progressLabel);
+
+    mainLayout->addLayout(topLayout);
 
     questionLabel = new QLabel("Завантаження...", this);
     questionLabel->setObjectName("questionCard");
@@ -31,6 +40,8 @@ TestScreen::TestScreen(QWidget *parent) : QWidget(parent)
     answersLayout = new QVBoxLayout();
     answersLayout->setSpacing(10);
     mainLayout->addLayout(answersLayout);
+
+    connect(backButton, &QPushButton::clicked, this, &TestScreen::onBackClicked);
 }
 
 bool TestScreen::loadTestFromJson(const QString &filePath) {
@@ -53,13 +64,13 @@ bool TestScreen::loadTestFromJson(const QString &filePath) {
 
     questions.clear();
     currentQuestionIndex = 0;
-    currentScore = 0;
 
     for (int i = 0; i < jsonQuestions.size(); ++i) {
         QJsonObject qObj = jsonQuestions[i].toObject();
         Question q;
         q.text = qObj["questionText"].toString();
         q.correctIndex = qObj["correctIndex"].toInt();
+        q.choosedIndex = -1;
 
         QJsonArray optionsArray = qObj["options"].toArray();
         for (int j = 0; j < optionsArray.size(); ++j) {
@@ -72,12 +83,18 @@ bool TestScreen::loadTestFromJson(const QString &filePath) {
         displayCurrentQuestion();
         return true;
     }
+
     return false;
 }
 
 void TestScreen::displayCurrentQuestion() {
     if (currentQuestionIndex >= questions.size()) {
-        emit testFinished(currentScore, questions.size());
+        // int score = 0;
+        // for (const Question &q : questions) {
+        //     if (q.choosedIndex == q.correctIndex) score++;
+        // }
+        // emit testFinished(score, questions.size(), questions);
+        emit testFinished(questions);
         return;
     }
 
@@ -87,6 +104,8 @@ void TestScreen::displayCurrentQuestion() {
     questionLabel->setText(q.text);
 
     clearAnswersLayout();
+
+    backButton->setVisible(currentQuestionIndex > 0);
 
     for (int i = 0; i < q.options.size(); ++i) {
         QPushButton *btn = new QPushButton(q.options[i], this);
@@ -106,13 +125,15 @@ void TestScreen::onAnswerClicked() {
     if (!clickedBtn) return;
 
     int chosenIndex = clickedBtn->property("answerIndex").toInt();
-    int correctIndex = questions[currentQuestionIndex].correctIndex;
-
-    if (chosenIndex == correctIndex) {
-        currentScore++;
-    }
+    questions[currentQuestionIndex].choosedIndex = chosenIndex;
 
     currentQuestionIndex++;
+    displayCurrentQuestion();
+}
+
+void TestScreen::onBackClicked() {
+    if (currentQuestionIndex <= 0) return;
+    currentQuestionIndex -= 1;
     displayCurrentQuestion();
 }
 

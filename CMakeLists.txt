@@ -48,6 +48,9 @@ find_package(Qt5 REQUIRED COMPONENTS Widgets)
             models/question.h
             example_test.json
             README.md
+            screens/createscreentest.h screens/createscreentest.cpp
+            screens/answersscreen.h screens/answersscreen.cpp
+
         )
     endif()
 endif()

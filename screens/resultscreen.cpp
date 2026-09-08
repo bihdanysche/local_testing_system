@@ -25,20 +25,25 @@ ResultScreen::ResultScreen(QWidget *parent) : QWidget(parent)
 
     layout->addSpacing(30);
 
-    QPushButton *btnRetry = new QPushButton("🔄 Спробувати знову", this);
+    QPushButton *btnAnswers = new QPushButton("Переглянути відповіді", this);
+    btnAnswers->setObjectName("secondaryButton");
+    layout->addWidget(btnAnswers);
+
+    QPushButton *btnRetry = new QPushButton("Спробувати знову", this);
     btnRetry->setObjectName("primaryButton");
     layout->addWidget(btnRetry);
 
-    QPushButton *btnMenu = new QPushButton("🏠 Повернутися до меню", this);
+    QPushButton *btnMenu = new QPushButton("Повернутися до меню", this);
     layout->addWidget(btnMenu);
 
     layout->addStretch();
 
+    connect(btnAnswers, &QPushButton::clicked, this, &ResultScreen::answersRequested);
     connect(btnRetry, &QPushButton::clicked, this, &ResultScreen::retryRequested);
     connect(btnMenu, &QPushButton::clicked, this, &ResultScreen::restartRequested);
 }
 
-void ResultScreen::setResult(int score, int total) {
+void ResultScreen::setResult(int score, int total, const QList<Question> &questions) {
     scoreLabel->setText(QString("%1 / %2").arg(score).arg(total));
 
     double percentage = (double)score / total * 100.0;

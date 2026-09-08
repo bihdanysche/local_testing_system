@@ -58,6 +58,11 @@ MenuScreen::MenuScreen(QWidget *parent) : QWidget(parent)
     btnStart->setEnabled(false);
     leftLayout->addWidget(btnStart);
 
+    createNewTest = new QPushButton("Створити тест", this);
+    createNewTest->setObjectName("primaryButton");
+    createNewTest->setMinimumHeight(50);
+    leftLayout->addWidget(createNewTest);
+
     QVBoxLayout *rightLayout = new QVBoxLayout();
     rightLayout->setSpacing(10);
 
@@ -80,6 +85,7 @@ MenuScreen::MenuScreen(QWidget *parent) : QWidget(parent)
     connect(nameInput, &QLineEdit::textChanged, this, &MenuScreen::checkReadyToStart);
     connect(btnSelectFile, &QPushButton::clicked, this, &MenuScreen::onSelectFileClicked);
     connect(btnStart, &QPushButton::clicked, this, &MenuScreen::onStartClicked);
+    connect(createNewTest, &QPushButton::clicked, this, &MenuScreen::onCreateNewTestClicked);
 
     loadHistory();
 }
@@ -109,6 +115,10 @@ void MenuScreen::onSelectFileClicked() {
     testNameLabel->setText(QString("Тест: %1 (%2 питань)").arg(selectedTestName).arg(qCount));
 
     checkReadyToStart();
+}
+
+void MenuScreen::onCreateNewTestClicked() {
+    emit switchToCreateTest();
 }
 
 void MenuScreen::onStartClicked() {

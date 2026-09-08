@@ -18,15 +18,16 @@ public:
 
 signals:
     void startTestRequested(const QString &studentName, const QString &filePath, const QString &testName);
-
+    void switchToCreateTest();
 private slots:
     void checkReadyToStart();
     void onSelectFileClicked();
     void onStartClicked();
-
+    void onCreateNewTestClicked();
 private:
     QLineEdit *nameInput;
     QPushButton *btnStart;
+    QPushButton *createNewTest;
     QLabel *selectedFileLabel;
     QLabel *testNameLabel;
     QListWidget *historyList;
